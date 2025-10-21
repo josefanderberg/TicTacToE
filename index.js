@@ -17,7 +17,22 @@ class TicTacToe {
         ];
     }
 
+// Ny och förbättrad makeAIMove
+makeAIMove() {
+    let row, column;
+
+    do {
+        row = Math.floor(Math.random() * 3);
+        column = Math.floor(Math.random() * 3);
+        
+    } while (this.board[row][column] !== ' '); 
+
+    this.play(row + 1, column + 1); 
+}
+
     play(row, column) {
+
+
         if (this.board[row - 1][column - 1] !== ' ') {
             console.log("You can't place here. Try again")
             return;
@@ -52,7 +67,7 @@ class TicTacToe {
     }
 
     checkWin() {
-        for (i = 0; i < 3; i++) {
+        for (let i = 0; i < 3; i++) {
             if (this.board[i][0] == this.board[i][1] 
                 && this.board[i][1] == this.board[i][2]
                 && this.board[i][2] !== ' ')
@@ -87,8 +102,37 @@ class TicTacToe {
     }
 }
 
+function handleAIMove() {
+    // 1. AI gör sitt drag (byter spelare till 'X')
+    game.makeAIMove(); 
+    
+    // 2. Skriv ut brädet för att visa AI:ns drag
+    console.log('\nAI spelade:');
+    game.printBoard(); 
+
+    // 3. Kontrollera om AI vann
+    const winner = game.checkWin();
+    if (winner !== null) {
+        // ... (Logik för vinnare/oavgjort)
+        if (winner === 'draw') {
+             console.log('Det blev oavgjort!');
+        } else {
+             console.log(`Vinnaren är: ${winner}`);
+        }
+        rl.close();
+    } else {
+        // 4. Om ingen vinnare, kalla på askForMove för att be den mänskliga spelaren om nästa drag
+        askForMove();
+    }
+}
+
 
 function askForMove() {
+
+    if (game.player == "O"){
+        handleAIMove();
+    }
+
     rl.question('Ange drag (t.ex. "rad, kolumn"): ', (answer) => {
         console.log(`Du valde: ${answer}`);
 
@@ -96,7 +140,7 @@ function askForMove() {
 
         const row = +rowStr;
         const column = +colStr;
-
+    
         if (isNaN(row) || isNaN(column) ||
             row < 1 || row > 3 || column < 1 || column > 3) {
             console.log('Välj ett giltligt svar')
@@ -117,7 +161,6 @@ function askForMove() {
         else {
         askForMove()
         }
-        
     });
 }
 
